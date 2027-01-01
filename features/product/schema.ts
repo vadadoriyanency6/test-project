@@ -16,6 +16,7 @@ export function readProductForm(form: FormData) {
     price: String(form.get("price") ?? "").trim(),
     description: String(form.get("description") ?? "").trim(),
     image: String(form.get("image") ?? "").trim(),
+    imageFileId: String(form.get("imageFileId") ?? "").trim(),
   };
 
   const errors: Partial<Record<keyof ProductInput, string>> = {};
@@ -26,13 +27,17 @@ export function readProductForm(form: FormData) {
   }
 
   // Only IDs this app created are accepted.
-  if (values.image && !/^products\/[0-9a-f-]{36}$/.test(values.image)) errors.image = "Upload the image again.";
+  const validImage = values.imageFileId
+    ? /^\/products\/[\w.-]+$/.test(values.image) && /^[a-zA-Z0-9]{10,64}$/.test(values.imageFileId)
+    : !values.image || /^(products\/[0-9a-f-]{36}|netlify\/[0-9a-f-]{36}\.(jpeg|png|webp))$/.test(values.image);
+  if (!validImage) errors.image = "Upload the image again.";
 
   const data: ProductInput = {
     name: values.name,
     price: Number(values.price),
     description: values.description,
     image: values.image || null,
+    imageFileId: values.imageFileId || null,
   };
   return { values, errors, data, ok: Object.keys(errors).length === 0 };
 }

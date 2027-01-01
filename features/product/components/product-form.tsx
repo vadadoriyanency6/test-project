@@ -20,6 +20,7 @@ export function ProductForm({ product }: { product?: Product }) {
       <FormField label="Description" name="description" multiline defaultValue={value("description")} error={state.errors?.description} required />
       <ImageField
         defaultId={product?.image ?? null}
+        defaultFileId={product?.imageFileId ?? null}
         defaultUrl={product?.imageUrl ?? null}
         error={state.errors?.image}
         busy={uploading}

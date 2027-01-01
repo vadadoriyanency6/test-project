@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/features/product/queries";
-import { imageUrl } from "@/lib/cloudinary";
+import { shareImageUrl } from "@/lib/image-store";
 import { formatPrice } from "@/lib/format";
 import { jsonLd, SITE_URL } from "@/lib/seo";
 
@@ -21,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!product) return { title: "Product not found", robots: { index: false } };
 
   const description = product.description.slice(0, 155);
-  const shareImage = imageUrl(product.image, "c_fill,w_1200,h_630");
+  const shareImage = shareImageUrl(product.image, product.imageFileId);
   return {
     title: product.name,
     description,
@@ -56,7 +56,7 @@ export default async function ProductPage({ params }: Props) {
             "@type": "Product",
             name: product.name,
             description: product.description,
-            image: product.imageUrl ?? undefined,
+            image: product.imageUrl ? new URL(product.imageUrl, SITE_URL).href : undefined,
             offers: { "@type": "Offer", price: product.price, priceCurrency: "INR", url: `${SITE_URL}/products/${product.slug}` },
           }),
         }}

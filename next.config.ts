@@ -1,5 +1,7 @@
 import type { NextConfig } from "next";
 
+const imagekit = process.env.IMAGEKIT_URL_ENDPOINT ? new URL(process.env.IMAGEKIT_URL_ENDPOINT) : null;
+
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: {
@@ -7,6 +9,7 @@ const nextConfig: NextConfig = {
     // Only photos from this project's Cloudinary account are optimized.
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com", pathname: `/${process.env.CLOUDINARY_CLOUD_NAME ?? "_"}/image/upload/**` },
+      { protocol: "https", hostname: "ik.imagekit.io", pathname: imagekit ? `${imagekit.pathname.replace(/\/$/, "")}/**` : "/_/**" },
     ],
   },
   async headers() {

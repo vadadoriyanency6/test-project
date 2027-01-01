@@ -12,6 +12,7 @@
     "check": "pnpm lint && pnpm test && pnpm build && lhci autorun"
   },
   "dependencies": {
+    "@netlify/blobs": "^11.1.15",
     "mysql2": "^3.27.0",
     "next": "16.5.3",
     "react": "19.3.1",
