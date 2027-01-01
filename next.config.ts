@@ -2,6 +2,13 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  images: {
+    formats: ["image/avif", "image/webp"],
+    // Only photos from this project's Cloudinary account are optimized.
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: `/${process.env.CLOUDINARY_CLOUD_NAME ?? "_"}/image/upload/**` },
+    ],
+  },
   async headers() {
     return [
       {

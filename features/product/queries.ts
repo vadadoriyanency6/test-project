@@ -1,14 +1,15 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import type { RowDataPacket } from "mysql2";
+import { imageUrl } from "@/lib/cloudinary";
 import { db } from "@/lib/db";
 import type { Product } from "./types";
 
-const COLUMNS = "id, name, slug, price, description, updated_at AS updatedAt";
+const COLUMNS = "id, name, slug, price, description, image, updated_at AS updatedAt";
 
 async function select(sql: string, params: (string | number)[] = []) {
   const [rows] = await db().execute<(Product & RowDataPacket)[]>(sql, params);
-  return rows.map((row) => ({ ...row }) as Product);
+  return rows.map((row) => ({ ...row, imageUrl: imageUrl(row.image) }) as Product);
 }
 
 /** Public list, cached until an admin changes a product. */

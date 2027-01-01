@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readProductForm } from "../features/product/schema.ts";
+import { signParams } from "../lib/cloudinary-sign.ts";
+import { checkImageFile, readProductForm } from "../features/product/schema.ts";
 import { slugify } from "../lib/format.ts";
 
 function form(values: Record<string, string>) {
@@ -23,4 +24,20 @@ test("rejects empty and wrong values", () => {
 test("makes clean URLs", () => {
   assert.equal(slugify("  Kaju Katli (500g)! "), "kaju-katli-500g");
   assert.equal(slugify("કાજુ"), "product");
+});
+
+test("accepts only small JPG, PNG or WebP photos", () => {
+  assert.equal(checkImageFile({ type: "image/webp", size: 1000 }), null);
+  assert.ok(checkImageFile({ type: "image/svg+xml", size: 1000 }));
+  assert.ok(checkImageFile({ type: "image/jpeg", size: 6 * 1024 * 1024 }));
+});
+
+test("rejects an image ID this app did not create", () => {
+  const result = readProductForm(form({ name: "Kaju Katli", price: "450", description: "Fresh sweet, 500 grams.", image: "../other" }));
+  assert.deepEqual(Object.keys(result.errors), ["image"]);
+});
+
+test("signs Cloudinary parameters in sorted order", () => {
+  // Example from Cloudinary's signature documentation.
+  assert.equal(signParams({ timestamp: "1315060510", public_id: "sample_image" }, "abcd"), "b4ad47fb4e25c7bf5f92a20089f9db59bc302313");
 });

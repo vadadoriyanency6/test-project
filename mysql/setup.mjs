@@ -18,7 +18,13 @@ await connection.query(`CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER S
 await connection.query(`USE \`${DB_NAME}\``);
 const folder = new URL(".", import.meta.url);
 for (const file of (await readdir(folder)).filter((f) => f.endsWith(".sql")).sort()) {
-  await connection.query(await readFile(new URL(file, folder), "utf8"));
-  console.log("applied", file);
+  try {
+    await connection.query(await readFile(new URL(file, folder), "utf8"));
+    console.log("applied", file);
+  } catch (error) {
+    // Every file runs on each setup, so a column that is already there is fine.
+    if (error.code !== "ER_DUP_FIELDNAME") throw error;
+    console.log("already applied", file);
+  }
 }
 await connection.end();

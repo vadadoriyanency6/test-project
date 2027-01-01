@@ -1,10 +1,21 @@
 import type { ProductInput } from "./types.ts";
 
+export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Checked in the browser before a photo is uploaded. */
+export function checkImageFile(file: { type: string; size: number }) {
+  if (!IMAGE_TYPES.includes(file.type)) return "Choose a JPG, PNG or WebP image.";
+  if (file.size > IMAGE_MAX_BYTES) return "Image must be 5 MB or smaller.";
+  return null;
+}
+
 export function readProductForm(form: FormData) {
   const values = {
     name: String(form.get("name") ?? "").trim(),
     price: String(form.get("price") ?? "").trim(),
     description: String(form.get("description") ?? "").trim(),
+    image: String(form.get("image") ?? "").trim(),
   };
 
   const errors: Partial<Record<keyof ProductInput, string>> = {};
@@ -14,6 +25,14 @@ export function readProductForm(form: FormData) {
     errors.description = "Description must be 10 to 2000 characters.";
   }
 
-  const data: ProductInput = { name: values.name, price: Number(values.price), description: values.description };
+  // Only IDs this app created are accepted.
+  if (values.image && !/^products\/[0-9a-f-]{36}$/.test(values.image)) errors.image = "Upload the image again.";
+
+  const data: ProductInput = {
+    name: values.name,
+    price: Number(values.price),
+    description: values.description,
+    image: values.image || null,
+  };
   return { values, errors, data, ok: Object.keys(errors).length === 0 };
 }
